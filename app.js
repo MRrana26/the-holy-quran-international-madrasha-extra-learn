@@ -1,7 +1,5 @@
 const STORAGE_KEYS = {
-  PROFILE: "eq_student_profile_v1",
-  PROGRESS: "eq_student_progress_v1",
-  LOCAL_LEADERBOARD: "eq_local_leaderboard_v1"
+  PROFILE: "eq_student_profile_v1"
 };
 
 // Optional MongoDB API endpoint (used in Step 4 when deployed on Vercel/Netlify)
@@ -97,24 +95,20 @@ function showScreen(screenName) {
 
 function loadLocalData() {
   const savedProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
-  const savedProgress = localStorage.getItem(STORAGE_KEYS.PROGRESS);
-  const savedLb = localStorage.getItem(STORAGE_KEYS.LOCAL_LEADERBOARD);
-
   if (savedProfile) {
     state.profile = JSON.parse(savedProfile);
   }
-  if (savedProgress) {
-    state.progress = JSON.parse(savedProgress);
-  }
-  state.leaderboard = savedLb ? JSON.parse(savedLb) : [];
+  state.progress = {
+    levelBestScores: {},
+    dailyActivity: {}
+  };
+  state.leaderboard = [];
 }
 
 function saveLocalData() {
   if (state.profile) {
     localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
   }
-  localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(state.progress));
-  localStorage.setItem(STORAGE_KEYS.LOCAL_LEADERBOARD, JSON.stringify(state.leaderboard));
 }
 
 function getTotalScore(progressObj = state.progress) {
@@ -127,7 +121,7 @@ function getCompletedCount(progressObj = state.progress) {
   return Object.values(scores).filter((val) => Number(val) > 0).length;
 }
 
-function syncCurrentUserToLocalLeaderboard() {
+function syncCurrentUserToLeaderboard() {
   if (!state.profile) return;
   const totalScore = getTotalScore();
   const completedLevels = getCompletedCount();
@@ -153,7 +147,6 @@ function syncCurrentUserToLocalLeaderboard() {
   }
 
   state.leaderboard.sort((a, b) => b.totalScore - a.totalScore || b.completedLevels - a.completedLevels);
-  saveLocalData();
 }
 
 async function fetchRemoteLeaderboard() {
@@ -161,16 +154,22 @@ async function fetchRemoteLeaderboard() {
     const res = await fetch(API_ENDPOINT, { cache: "no-store" });
     if (!res.ok) throw new Error("API unavailable");
     const data = await res.json();
-    if (Array.isArray(data.leaderboard) && data.leaderboard.length > 0) {
+    if (Array.isArray(data.leaderboard)) {
       state.leaderboard = data.leaderboard;
-      saveLocalData();
-      el.syncStatus.textContent = "MongoDB লাইভ কানেক্টেড";
+      const myRecord = state.leaderboard.find(
+        (entry) => entry.studentId === state.profile?.studentId
+      );
+      if (myRecord?.levelBestScores) {
+        state.progress.levelBestScores = myRecord.levelBestScores;
+      }
+      el.syncStatus.textContent = "Server লাইভ কানেক্টেড";
       el.syncStatus.classList.add("live");
       renderLeaderboard();
       renderHubStats();
+      renderLevelsGrid();
     }
   } catch (_) {
-    el.syncStatus.textContent = "লোকাল প্রগ্রেস সেভ হচ্ছে";
+    el.syncStatus.textContent = "সার্ভার সংযোগ পাওয়া যায়নি";
     el.syncStatus.classList.remove("live");
   }
 }
@@ -195,11 +194,10 @@ async function pushScoreToRemote() {
       const data = await res.json();
       if (Array.isArray(data.leaderboard)) {
         state.leaderboard = data.leaderboard;
-        saveLocalData();
       }
     }
   } catch (_) {
-    // Fallback gracefully to local leaderboard
+    // Ignore network failure when local progress persistence is disabled
   }
 }
 
@@ -258,7 +256,7 @@ function renderLevelsGrid() {
 function renderLeaderboard() {
   el.leaderboardList.innerHTML = "";
   if (!state.leaderboard.length) {
-    el.leaderboardList.innerHTML = `<p class="muted">এখনো কোনো স্কোর জমা হয়নি। প্রথম কুইজ খেলে শীর্ষে ওঠো!</p>`;
+    el.leaderboardList.innerHTML = `<p class="muted">এখনো কোনো স্কোর জমা হয়নি। প্রথম কুইজ খেলে শীর্ষে ওঠো!</p>`;
     return;
   }
 
@@ -288,7 +286,7 @@ function escapeHtml(str) {
 
 function openHub() {
   renderUserChip();
-  syncCurrentUserToLocalLeaderboard();
+  syncCurrentUserToLeaderboard();
   renderHubStats();
   renderLevelsGrid();
   renderLeaderboard();
@@ -408,7 +406,7 @@ function startTimer() {
     updateTimerDisplay();
 
     if (state.activeQuiz.timeLeft <= 0) {
-      finishQuiz("সময় শেষ হয়ে যাওয়ায় কুইজ জমা দেওয়া হয়েছে।");
+      finishQuiz("সময় শেষ হয়ে যাওয়ায় কুইজ জমা দেওয়া হয়েছে।");
     }
   }, 1000);
 }
@@ -472,7 +470,7 @@ function handleSelectOption(clickedBtn, chosenText, correctText) {
       qz.currentIndex += 1;
       renderQuestion();
     } else {
-      finishQuiz("সব প্রশ্নের উত্তর সম্পন্ন হয়েছে!");
+      finishQuiz("সব প্রশ্নের উত্তর সম্পন্ন হয়েছে!");
     }
   }, 750);
 }
@@ -498,14 +496,14 @@ async function finishQuiz(reasonMessage) {
     state.progress.dailyActivity[todayKey].push(qz.levelNumber);
   }
 
-  syncCurrentUserToLocalLeaderboard();
+  syncCurrentUserToLeaderboard();
   await pushScoreToRemote();
 
   const myRankIndex = state.leaderboard.findIndex(
     (entry) => entry.studentId === state.profile.studentId
   );
 
-  el.resultBadge.textContent = qz.score >= 70 ? "চমৎকার স্কোর!" : "প্র্যাকটিস চালিয়ে যাও!";
+  el.resultBadge.textContent = qz.score >= 70 ? "চমৎকার স্কোর!" : "প্র্যাকটিস চালিয়ে যাও!";
   el.resultTitle.textContent = `${qz.levelObj.pattern} — ফলাফল`;
   el.resultReason.textContent = reasonMessage;
   el.finalScoreText.textContent = `${qz.score} pts`;
@@ -523,10 +521,10 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     qz.tabSwitches += 1;
     if (qz.tabSwitches >= QUIZ_CONFIG.maxTabSwitchesAllowed) {
-      finishQuiz("এক্সাম চলাকালীন একাধিকবার ট্যাব বা স্ক্রিন ছাড়ায় এক্সাম স্বয়ংক্রিয়ভাবে জমা হয়েছে।");
+      finishQuiz("এক্সাম চলাকালীন একাধিকবার ট্যাব বা স্ক্রিন ছাড়ায় এক্সাম স্বয়ংক্রিয়ভাবে জমা হয়েছে।");
     } else {
       el.securityWarningBanner.classList.remove("hidden");
-      el.securityWarningBanner.textContent = `⚠️ সতর্কতা (${qz.tabSwitches}/${QUIZ_CONFIG.maxTabSwitchesAllowed}): এক্সাম চলাকালীন বের হলে পরের বার এক্সাম অটো-সাবমিট হয়ে যাবে!`;
+      el.securityWarningBanner.textContent = `⚠️ সতর্কতা (${qz.tabSwitches}/${QUIZ_CONFIG.maxTabSwitchesAllowed}): এক্সাম চলাকালীন বের হলে পরের বার এক্সাম অটো-সাবমিট হয়ে যাবে!`;
     }
   }
 });
@@ -579,7 +577,7 @@ el.backToHubBtn.addEventListener("click", () => {
 });
 
 el.refreshLeaderboardBtn.addEventListener("click", () => {
-  syncCurrentUserToLocalLeaderboard();
+  syncCurrentUserToLeaderboard();
   renderHubStats();
   renderLeaderboard();
   fetchRemoteLeaderboard();
