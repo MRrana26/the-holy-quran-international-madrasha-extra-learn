@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ড্যাশবোর্ড — English Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <section class="screen active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">মোট পয়েন্ট</span>
+          <strong id="totalScoreDisplay" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">বর্তমান র‍্যাংক</span>
+          <strong id="rankDisplay" class="stat-value">#--</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">সম্পন্ন লেভেল</span>
+          <strong id="completedLevelsDisplay" class="stat-value">0 / 12</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">আজকের প্রগ্রেস</span>
+          <strong id="todayProgressDisplay" class="stat-value">0%</strong>
+          <div class="mini-progress">
+            <div id="todayProgressBar" class="mini-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card levels-panel">
+        <div class="panel-header">
+          <div>
+            <h3>১২টি গেম লেভেল</h3>
+            <p class="muted">প্রতিটি লেভেলে র‍্যান্ডম প্রশ্ন ও নির্দিষ্ট সময়সীমা রয়েছে</p>
+          </div>
+          <span id="syncStatus" class="status-pill">অফলাইন/লোকাল মোড</span>
+        </div>
+        <div id="levelsGrid" class="levels-grid levels-wide"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

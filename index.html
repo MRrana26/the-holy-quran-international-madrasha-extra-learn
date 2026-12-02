@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>English Question — ১২ লেভেলের স্মার্ট কুইজ গেম</title>
+  <title>English Quest — শুরু করো</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -11,32 +11,14 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Navbar -->
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-badge">12 LVL</span>
-        <div>
-          <h1>English Quest</h1>
-          <p class="brand-sub">গেমে গেমে ইংরেজি ও শব্দার্থ চর্চা</p>
-        </div>
-      </div>
+    <div id="appHeader"></div>
 
-      <div id="userChip" class="user-chip hidden">
-        <div class="user-meta">
-          <span id="chipName" class="user-name">শিক্ষার্থী</span>
-          <span id="chipInfo" class="user-info">ক্লাস • বয়স</span>
-        </div>
-        <button id="editProfileBtn" class="btn btn-ghost btn-sm" type="button">প্রোফাইল বদলান</button>
-      </div>
-    </header>
-
-    <!-- SCREEN 1: Student Onboarding / Profile -->
-    <section id="onboardingScreen" class="screen active">
+    <section class="screen active">
       <div class="card hero-card">
         <div class="hero-tag">প্রতিযোগিতামূলক লার্নিং গেম</div>
-        <h2>চ্যালেঞ্জ নাও, স্কোর বাড়াও, সবার শীর্ষে ওঠো!</h2>
+        <h2>চ্যালেঞ্জ নাও, স্কোর বাড়াও, সবার শীর্ষে ওঠো!</h2>
         <p class="lead">
-          ১২টি মজার লেভেলে ৬০টি বাক্য ও শব্দার্থের কুইজ খেলো। যতবার খেলবে, তত ভালো স্কোর করে লিডারবোর্ডে নিজের জায়গা পাকা করো।
+          ১২টি মজার লেভেলে ৬০টি বাক্য ও শব্দার্থের কুইজ খেলো। যতবার খেলবে, তত ভালো স্কোর করে লিডারবোর্ডে নিজের জায়গা পাকা করো।
         </p>
 
         <form id="profileForm" class="profile-form">
@@ -47,10 +29,9 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="studentAge">বয়স (বছর)</label>
+              <label for="studentAge">বয়স (বছর)</label>
               <input type="number" id="studentAge" min="5" max="25" placeholder="যেমন: ১০" required />
             </div>
-
             <div class="form-group">
               <label for="studentClass">ক্লাস</label>
               <input type="text" id="studentClass" placeholder="যেমন: ৪র্থ শ্রেণি" required />
@@ -61,136 +42,9 @@
         </form>
       </div>
     </section>
-
-    <!-- SCREEN 2: Game Hub, Progress & Leaderboard -->
-    <section id="hubScreen" class="screen">
-      <!-- Stats Row -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-label">মোট পয়েন্ট</span>
-          <strong id="totalScoreDisplay" class="stat-value">0</strong>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">বর্তমান র‍্যাংক</span>
-          <strong id="rankDisplay" class="stat-value">#--</strong>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">সম্পন্ন লেভেল</span>
-          <strong id="completedLevelsDisplay" class="stat-value">0 / 12</strong>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">আজকের প্রগ্রেস</span>
-          <strong id="todayProgressDisplay" class="stat-value">0%</strong>
-          <div class="mini-progress">
-            <div id="todayProgressBar" class="mini-progress-fill" style="width: 0%;"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Hub Layout: Levels + Leaderboard -->
-      <div class="hub-grid">
-        <!-- 12 Levels Map -->
-        <div class="card levels-panel">
-          <div class="panel-header">
-            <div>
-              <h3>১২টি গেম লেভেল</h3>
-              <p class="muted">প্রতিটি লেভেলে র‍্যান্ডম প্রশ্ন ও নির্দিষ্ট সময়সীমা রয়েছে</p>
-            </div>
-            <span id="syncStatus" class="status-pill">অফলাইন/লোকাল মোড</span>
-          </div>
-
-          <div id="levelsGrid" class="levels-grid">
-            <!-- Rendered by app.js from quizData -->
-          </div>
-        </div>
-
-        <!-- Live Leaderboard -->
-        <div class="card leaderboard-panel">
-          <div class="panel-header">
-            <div>
-              <h3>সবার প্রগ্রেস ও লিডারবোর্ড</h3>
-              <p class="muted">সর্বোচ্চ স্কোর অনুযায়ী র‍্যাংক নির্ধারিত হয়</p>
-            </div>
-            <button id="refreshLeaderboardBtn" class="btn btn-ghost btn-sm" type="button">রিফ্রেশ</button>
-          </div>
-
-          <div class="leaderboard-list" id="leaderboardList">
-            <!-- Rendered by app.js -->
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCREEN 3: Active Quiz Arena -->
-    <section id="quizScreen" class="screen">
-      <div class="card quiz-card">
-        <div class="quiz-top">
-          <div>
-            <span id="quizLevelBadge" class="level-badge">Level 1 • I go</span>
-            <h3 id="quizQuestionCounter">প্রশ্ন ১ / ১০</h3>
-          </div>
-          <div class="timer-box" id="timerBox">
-            <span class="timer-icon">⏱</span>
-            <span id="timerText">02:00</span>
-          </div>
-        </div>
-
-        <div class="quiz-progress-track">
-          <div id="quizProgressFill" class="quiz-progress-fill" style="width: 10%;"></div>
-        </div>
-
-        <div id="securityWarningBanner" class="warning-banner hidden">
-          ⚠️ সতর্কতা: এক্সাম চলাকালীন ট্যাব বা স্ক্রিন ছাড়লে পয়েন্ট কাটা যেতে পারে বা পরীক্ষা স্বয়ংক্রিয়ভাবে জমা হয়ে যাবে!
-        </div>
-
-        <div class="question-box">
-          <span id="questionTypeTag" class="q-type-tag">বাংলা থেকে ইংরেজি</span>
-          <h2 id="questionPrompt" class="question-text">প্রশ্ন লোড হচ্ছে...</h2>
-        </div>
-
-        <div id="optionsContainer" class="options-grid">
-          <!-- 4 option buttons rendered by app.js -->
-        </div>
-
-        <div class="quiz-footer">
-          <span id="liveQuizScore" class="live-score">বর্তমান স্কোর: 0</span>
-          <button id="quitQuizBtn" class="btn btn-danger-outline btn-sm" type="button">এক্সাম বাতিল</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCREEN 4: Result Screen -->
-    <section id="resultScreen" class="screen">
-      <div class="card result-card">
-        <div class="result-badge" id="resultBadge">দারুণ খেলেছ!</div>
-        <h2 id="resultTitle">লেভেল সম্পন্ন হয়েছে</h2>
-        <p id="resultReason" class="muted">তোমার স্কোর প্রোফাইল ও লিডারবোর্ডে যুক্ত করা হয়েছে।</p>
-
-        <div class="result-stats">
-          <div class="res-box">
-            <span>অর্জিত স্কোর</span>
-            <strong id="finalScoreText">0</strong>
-          </div>
-          <div class="res-box">
-            <span>সঠিক উত্তর</span>
-            <strong id="correctCountText">0 / 0</strong>
-          </div>
-          <div class="res-box">
-            <span>নতুন র‍্যাংক</span>
-            <strong id="newRankText">#--</strong>
-          </div>
-        </div>
-
-        <div class="result-actions">
-          <button id="replayLevelBtn" class="btn btn-secondary" type="button">আবার খেলো (স্কোর বাড়াতে)</button>
-          <button id="backToHubBtn" class="btn btn-primary" type="button">ড্যাশবোর্ড ও লিডারবোর্ড</button>
-        </div>
-      </div>
-    </section>
   </div>
 
-  <!-- Scripts -->
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="common.js"></script>
+  <script src="index.js"></script>
 </body>
 </html>

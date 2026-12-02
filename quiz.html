@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>কুইজ — English Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <section class="screen active">
+      <div class="card quiz-card">
+        <div class="quiz-top">
+          <div>
+            <span id="quizLevelBadge" class="level-badge">Level 1 • I go</span>
+            <h3 id="quizQuestionCounter">প্রশ্ন ১ / ১০</h3>
+          </div>
+          <div class="timer-box" id="timerBox">
+            <span class="timer-icon">⏱</span>
+            <span id="timerText">01:30</span>
+          </div>
+        </div>
+
+        <div class="quiz-progress-track">
+          <div id="quizProgressFill" class="quiz-progress-fill" style="width: 10%;"></div>
+        </div>
+
+        <div id="securityWarningBanner" class="warning-banner hidden"></div>
+
+        <div class="question-box">
+          <span id="questionTypeTag" class="q-type-tag">বাংলা থেকে ইংরেজি</span>
+          <h2 id="questionPrompt" class="question-text">প্রশ্ন লোড হচ্ছে...</h2>
+        </div>
+
+        <div id="optionsContainer" class="options-grid"></div>
+
+        <div class="quiz-footer">
+          <span id="liveQuizScore" class="live-score">বর্তমান স্কোর: 0</span>
+          <button id="quitQuizBtn" class="btn btn-danger-outline btn-sm" type="button">এক্সাম বাতিল</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script src="quiz.js"></script>
+</body>
+</html>

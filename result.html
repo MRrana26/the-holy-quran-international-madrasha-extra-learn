@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ফলাফল — English Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <section class="screen active">
+      <div class="card result-card">
+        <div class="result-badge" id="resultBadge">দারুণ খেলেছ!</div>
+        <h2 id="resultTitle">লেভেল সম্পন্ন হয়েছে</h2>
+        <p id="resultReason" class="muted"></p>
+
+        <div class="result-stats">
+          <div class="res-box">
+            <span>অর্জিত স্কোর</span>
+            <strong id="finalScoreText">0</strong>
+          </div>
+          <div class="res-box">
+            <span>সঠিক উত্তর</span>
+            <strong id="correctCountText">0 / 0</strong>
+          </div>
+          <div class="res-box">
+            <span>নতুন র‍্যাংক</span>
+            <strong id="newRankText">#--</strong>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <a id="replayLevelBtn" class="btn btn-secondary" href="dashboard.html">আবার খেলো (স্কোর বাড়াতে)</a>
+          <a class="btn btn-primary" href="dashboard.html">ড্যাশবোর্ড</a>
+          <a class="btn btn-ghost" href="leaderboard.html">লিডারবোর্ড</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="result.js"></script>
+</body>
+</html>

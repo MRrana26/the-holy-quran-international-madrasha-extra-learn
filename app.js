@@ -1,5 +1,6 @@
 const STORAGE_KEYS = {
-  PROFILE: "eq_student_profile_v1"
+  PROFILE: "eq_student_profile_v1",
+  PROGRESS: "eq_student_progress_v1"
 };
 
 // Optional MongoDB API endpoint (used in Step 4 when deployed on Vercel/Netlify)
@@ -98,10 +99,16 @@ function loadLocalData() {
   if (savedProfile) {
     state.profile = JSON.parse(savedProfile);
   }
-  state.progress = {
-    levelBestScores: {},
-    dailyActivity: {}
-  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROGRESS) || "null");
+    state.progress = {
+      levelBestScores: saved?.levelBestScores || {},
+      dailyActivity: saved?.dailyActivity || {}
+    };
+  } catch (_) {
+    state.progress = { levelBestScores: {}, dailyActivity: {} };
+  }
   state.leaderboard = [];
 }
 
@@ -109,6 +116,20 @@ function saveLocalData() {
   if (state.profile) {
     localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(state.profile));
   }
+  localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(state.progress));
+}
+
+function mergeRemoteProgress(remote) {
+  if (!remote) return;
+  const scores = state.progress.levelBestScores;
+  Object.entries(remote.levelBestScores || {}).forEach(([lvl, val]) => {
+    scores[lvl] = Math.max(Number(scores[lvl] || 0), Number(val || 0));
+  });
+  const daily = state.progress.dailyActivity;
+  Object.entries(remote.dailyActivity || {}).forEach(([day, levels]) => {
+    daily[day] = [...new Set([...(daily[day] || []), ...levels])];
+  });
+  saveLocalData();
 }
 
 function getTotalScore(progressObj = state.progress) {
@@ -151,17 +172,13 @@ function syncCurrentUserToLeaderboard() {
 
 async function fetchRemoteLeaderboard() {
   try {
-    const res = await fetch(API_ENDPOINT, { cache: "no-store" });
+    const url = `${API_ENDPOINT}?studentId=${encodeURIComponent(state.profile?.studentId || "")}`;
+    const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error("API unavailable");
     const data = await res.json();
     if (Array.isArray(data.leaderboard)) {
       state.leaderboard = data.leaderboard;
-      const myRecord = state.leaderboard.find(
-        (entry) => entry.studentId === state.profile?.studentId
-      );
-      if (myRecord?.levelBestScores) {
-        state.progress.levelBestScores = myRecord.levelBestScores;
-      }
+      mergeRemoteProgress(data.me);
       el.syncStatus.textContent = "Server লাইভ কানেক্টেড";
       el.syncStatus.classList.add("live");
       renderLeaderboard();
@@ -169,7 +186,7 @@ async function fetchRemoteLeaderboard() {
       renderLevelsGrid();
     }
   } catch (_) {
-    el.syncStatus.textContent = "সার্ভার সংযোগ পাওয়া যায়নি";
+    el.syncStatus.textContent = "সার্ভার সংযোগ পাওয়া যায়নি";
     el.syncStatus.classList.remove("live");
   }
 }
@@ -185,19 +202,19 @@ async function pushScoreToRemote() {
         name: state.profile.name,
         age: state.profile.age,
         className: state.profile.className,
-        totalScore: getTotalScore(),
-        completedLevels: getCompletedCount(),
-        levelBestScores: state.progress.levelBestScores
+        levelBestScores: state.progress.levelBestScores,
+        dailyActivity: state.progress.dailyActivity
       })
     });
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.leaderboard)) {
         state.leaderboard = data.leaderboard;
+        mergeRemoteProgress(data.me);
       }
     }
   } catch (_) {
-    // Ignore network failure when local progress persistence is disabled
+    // নেটওয়ার্ক না থাকলে প্রগ্রেস লোকালে সেভ থাকে, পরের কুইজ শেষে আবার সিঙ্ক হবে
   }
 }
 
@@ -496,6 +513,7 @@ async function finishQuiz(reasonMessage) {
     state.progress.dailyActivity[todayKey].push(qz.levelNumber);
   }
 
+  saveLocalData();
   syncCurrentUserToLeaderboard();
   await pushScoreToRemote();
 

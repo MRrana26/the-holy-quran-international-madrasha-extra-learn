@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>লিডারবোর্ড — English Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="appHeader"></div>
+
+    <section class="screen active">
+      <div class="card leaderboard-panel leaderboard-page">
+        <div class="panel-header">
+          <div>
+            <h3>সবার প্রগ্রেস ও লিডারবোর্ড</h3>
+            <p class="muted">সর্বোচ্চ স্কোর অনুযায়ী র‍্যাংক নির্ধারিত হয়</p>
+          </div>
+          <div class="panel-actions">
+            <span id="syncStatus" class="status-pill">অফলাইন/লোকাল মোড</span>
+            <button id="refreshLeaderboardBtn" class="btn btn-ghost btn-sm" type="button">রিফ্রেশ</button>
+          </div>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="leaderboard.js"></script>
+</body>
+</html>
